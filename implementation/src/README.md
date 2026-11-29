@@ -7,15 +7,21 @@ production-ready.
 
 ## Setup on Windows
 
-Install Python 3.14 and have a PostgreSQL database available. From the
+Install Python 3.15 and have a PostgreSQL database available. From the
 repository root in PowerShell:
 
 ```powershell
 Set-Location implementation
-py -3.14 -m venv .venv
+py -3.15 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -e '.[dev]'
 ```
+
+If `.venv` already uses another Python version, create a new virtual
+environment with Python 3.15 before installing the dependencies.
+Python 3.12 through 3.14 remain supported; Python 3.15 uses Django 6.1,
+which requires PostgreSQL 15 or newer. Python 3.12 and 3.15 have been
+tested; 3.13 and 3.14 have not been retested for this change.
 
 Set a persistent, private Django secret key and a PostgreSQL connection URL
 in the environment. The URL must identify an existing database; encode special
