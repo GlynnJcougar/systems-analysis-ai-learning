@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Beer tasting events</title>
+    <style>
+        body { font: 1.125rem/1.5 sans-serif; max-width: 62rem; margin: auto; padding: 1rem; overflow-wrap: anywhere; }
+        input, select, button, textarea { font: inherit; max-width: 100%; }
+        button { cursor: pointer; margin: .25rem .25rem .25rem 0; padding: .35rem .7rem; }
+        label { display: block; margin-top: .5rem; }
+        input, textarea { box-sizing: border-box; padding: .35rem; }
+        section, article { border: 1px solid #777; border-radius: .4rem; margin: 1rem 0; padding: 1rem; }
+        #status { min-height: 1.5em; overflow-wrap: anywhere; }
+        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .75rem; }
+        .cards article { margin: 0; }
+        [hidden] { display: none !important; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Beer tasting events</h1>
+    <p id="status" role="status" aria-live="polite"></p>
+    <section id="authentication">
+        <h2>Sign in or create an account</h2>
+        <p>On first setup, the system operator should create or sign in to a profile to configure the initial administrator.</p>
+        <form id="login-form">
+            <label>Email <input id="email" type="email" autocomplete="email" required></label>
+            <label>Password <input id="password" type="password" autocomplete="current-password" required></label>
+            <button type="submit">Sign in</button>
+            <button id="signup" type="button">Create account</button>
+            <button id="reset-password" type="button">Reset password</button>
+        </form>
+        <button id="google" type="button">Continue with Google</button>
+        <button id="apple" type="button">Continue with Apple</button>
+        <button id="guest-start" type="button" hidden>Continue as a guest</button>
+    </section>
+    <section id="new-password" hidden>
+        <h2>Choose a new password</h2>
+        <form id="new-password-form">
+            <label>New password <input id="password-new" type="password" autocomplete="new-password" required></label>
+            <button>Update password</button>
+        </form>
+    </section>
+    <section id="profile-setup" hidden>
+        <h2>Create your profile</h2>
+        <form id="profile-form">
+            <label>Unique name <input id="profile-name" required></label>
+            <button>Create profile</button>
+        </form>
+        <button id="finish-conversion" type="button">Finish converting a guest profile</button>
+        <button class="sign-out" type="button">Sign out</button>
+    </section>
+    <section id="guest-setup" hidden>
+        <h2>Join as a guest</h2>
+        <form id="guest-form">
+            <label>Name (optional) <input id="guest-name"></label>
+            <button>Join with a new guest identity</button>
+        </form>
+        <button id="list-guests" type="button">Claim an inactive guest identity</button>
+        <div id="claimable-guests"></div>
+        <button class="sign-out" type="button">Sign out</button>
+    </section>
+    <div id="application" hidden>
+        <p>Signed in as <strong id="person-name"></strong>. <button class="sign-out" type="button">Sign out</button></p>
+        <section id="initial-administrator" hidden>
+            <h2>Initial administrator setup</h2>
+            <p>The system operator can make this profile the initial administrator using the setup token configured on the server.</p>
+            <form id="initial-administrator-form">
+                <label>Setup token <input id="initial-admin-token" type="password" autocomplete="off" required></label>
+                <label>Default IANA time zone <input id="initial-admin-timezone" placeholder="America/Chicago" required></label>
+                <button>Set up administrator</button>
+            </form>
+        </section>
+        <section>
+            <h2>Edit profile</h2>
+            <div id="own-picture"></div>
+            <form id="edit-profile-form">
+                <label>Name <input id="edit-name" required></label>
+                <label>Location <input id="edit-location"></label>
+                <label>Phone <input id="edit-phone" type="tel"></label>
+                <button>Save profile</button>
+            </form>
+            <form id="profile-picture-form">
+                <label>Profile picture <input id="profile-picture" type="file" accept="image/*" required></label>
+                <button>Upload profile picture</button>
+            </form>
+            <form id="profile-email-form">
+                <label>Sign-in email <input id="profile-email" type="email" required></label>
+                <button>Update sign-in email</button>
+            </form>
+            <form id="profile-password-form">
+                <label>New sign-in password <input id="profile-password" type="password" autocomplete="new-password" required></label>
+                <button>Update sign-in password</button>
+            </form>
+        </section>
+        <section id="guest-conversion" hidden>
+            <h2>Convert guest to a profile</h2>
+            <p>Verify your email first, then set a password for your profile.</p>
+            <form id="guest-email-form">
+                <label>Email <input id="guest-email" type="email" required></label>
+                <button>Send verification</button>
+            </form>
+            <form id="guest-password-form">
+                <label>Password <input id="guest-password" type="password" autocomplete="new-password" required></label>
+                <button>Set password and finish conversion</button>
+            </form>
+            <button id="convert-google" type="button">Convert with Google</button>
+            <button id="convert-apple" type="button">Convert with Apple</button>
+            <h3>Merge into an existing profile</h3>
+            <p>Sign in to the destination profile to resolve any conflicting ratings.</p>
+            <form id="merge-login-form">
+                <label>Profile email <input id="merge-email" type="email" autocomplete="email" required></label>
+                <label>Profile password <input id="merge-password" type="password" autocomplete="current-password" required></label>
+                <button>Sign in to profile</button>
+            </form>
+            <button id="merge-google" type="button">Sign in to profile with Google</button>
+            <button id="merge-apple" type="button">Sign in to profile with Apple</button>
+            <button id="merge-resume" type="button">Resume merge</button>
+            <div id="merge-conflicts"></div>
+        </section>
+        <section id="create-event-section">
+            <h2>Create an event</h2>
+            <form id="event-form">
+                <label>Title <input id="event-title" required></label>
+                <label>Date <input id="event-date" type="date" required></label>
+                <label>Suggested start time <input id="event-start-time" type="time"></label>
+                <label>Location <input id="event-location" required></label>
+                <label>Description <textarea id="event-description"></textarea></label>
+                <label>Time zone (leave blank for the system default) <input id="event-timezone" placeholder="America/Chicago"></label>
+                <button>Create event</button>
+            </form>
+        </section>
+        <section id="administration" hidden>
+            <h2>Administration</h2>
+            <form id="system-timezone-form">
+                <label>Default time zone <input id="system-timezone" required></label>
+                <button>Save default time zone</button>
+            </form>
+            <button id="load-administration" type="button">View profiles</button>
+            <div id="admin-profiles"></div>
+        </section>
+        <section>
+            <h2>Events</h2>
+            <div class="cards" id="events"></div>
+            <button id="show-deleted-events" type="button">Show deleted events</button>
+            <div id="deleted-events"></div>
+        </section>
+        <section id="event-detail" hidden></section>
+    </div>
+</main>
+{{ browser_config|json_script:"browser-config" }}
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"
+        integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ"
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>{% include "tasting_project/app.js" %}</script>
+</body>
+</html>

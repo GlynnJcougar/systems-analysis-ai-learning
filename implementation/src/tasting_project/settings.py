@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 from urllib.parse import urlsplit
 
 import dj_database_url
@@ -13,11 +14,20 @@ def required_environment_variable(name):
 
 
 SECRET_KEY = required_environment_variable("DJANGO_SECRET_KEY")
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "")
+SUPABASE_PUBLISHABLE_KEY = os.environ.get("SUPABASE_PUBLISHABLE_KEY", "")
+INITIAL_ADMIN_TOKEN = os.environ.get("DJANGO_INITIAL_ADMIN_TOKEN", "")
 
 debug_value = os.environ.get("DJANGO_DEBUG", "false").lower()
 if debug_value not in {"true", "false"}:
     raise ImproperlyConfigured("DJANGO_DEBUG must be true or false.")
 DEBUG = debug_value == "true"
+
+proxy_ssl_value = os.environ.get("DJANGO_TRUST_PROXY_SSL", "false").lower()
+if proxy_ssl_value not in {"true", "false"}:
+    raise ImproperlyConfigured("DJANGO_TRUST_PROXY_SSL must be true or false.")
+if proxy_ssl_value == "true":
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 ALLOWED_HOSTS = [
     host.strip()
@@ -41,9 +51,11 @@ if (
         "DATABASE_URL must specify a PostgreSQL host, user, and database."
     )
 DATABASES = {"default": dj_database_url.parse(database_url)}
+MEDIA_ROOT = os.environ.get("DJANGO_MEDIA_ROOT", str(Path.cwd() / "media"))
 
 INSTALLED_APPS = [
     "django.contrib.contenttypes",
+    "tasting_project",
 ]
 
 MIDDLEWARE = [

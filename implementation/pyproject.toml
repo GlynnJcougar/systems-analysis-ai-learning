@@ -12,10 +12,12 @@ dependencies = [
     "Django>=6.1.3,<6.2; python_version >= '3.15'",
     "dj-database-url>=2.3,<4",
     "psycopg[binary]>=3.2,<4",
+    "Pillow>=12,<13",
+    "qrcode>=8.2,<9",
 ]
 
 [project.optional-dependencies]
-dev = ["build>=1.2,<2"]
+dev = ["build>=1.2,<2", "playwright>=1.56,<2"]
 
 [tool.setuptools]
 package-dir = {"" = "src"}
@@ -23,3 +25,6 @@ package-dir = {"" = "src"}
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["tasting_project*"]
+
+[tool.setuptools.package-data]
+tasting_project = ["templates/tasting_project/*.html", "templates/tasting_project/*.js"]

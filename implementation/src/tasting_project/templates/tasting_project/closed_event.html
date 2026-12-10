@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ event.title }} results</title>
+    <style>
+        body { font: 1.125rem/1.5 sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>{{ event.title }} results</h1>
+        {% if winners %}
+            <h2>Overall winner{% if winners|length > 1 %}s{% endif %}</h2>
+            <ul>{% for beer in winners %}<li>{{ beer.name }}</li>{% endfor %}</ul>
+        {% else %}
+            <p>No winner was declared.</p>
+        {% endif %}
+    </main>
+</body>
+</html>

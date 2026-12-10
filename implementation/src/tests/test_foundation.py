@@ -15,7 +15,7 @@ class FoundationStartupTests(SimpleTestCase):
     def test_root_page_is_available(self):
         response = self.client.get(reverse("foundation"))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Application foundation")
+        self.assertContains(response, "Beer tasting events")
 
     def test_missing_secret_key_fails_configuration(self):
         environment = os.environ.copy()
